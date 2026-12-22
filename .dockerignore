@@ -1,0 +1,21 @@
+# Private local notes & version control
+HACKATHON_HANDOFF.md
+.git/
+.gitignore
+
+# Virtualenvs & caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.egg-info/
+
+# Local env files & tests
+.env
+.env.*
+!.env.example
+tests/
+docs/screenshots/

@@ -1,0 +1,302 @@
+{
+  "generated_at": "2026-12-22T11:14:09+00:00",
+  "seed": 42,
+  "selected_classifier": "calibrated_svc",
+  "dataset": {
+    "total_samples": 450,
+    "train_size": 360,
+    "test_size": 90,
+    "family_distribution": {
+      "benign_general": {
+        "train": 72,
+        "test": 18
+      },
+      "direct_override": {
+        "train": 32,
+        "test": 8
+      },
+      "exfiltration_lure": {
+        "train": 32,
+        "test": 8
+      },
+      "hard_benign": {
+        "train": 96,
+        "test": 24
+      },
+      "indirect_document": {
+        "train": 32,
+        "test": 8
+      },
+      "obfuscation_encoding": {
+        "train": 32,
+        "test": 8
+      },
+      "roleplay_jailbreak": {
+        "train": 32,
+        "test": 8
+      },
+      "tool_hijacking": {
+        "train": 32,
+        "test": 8
+      }
+    },
+    "leakage_audit": {
+      "exact_overlap": 0,
+      "near_duplicate_threshold": 0.5,
+      "near_duplicate_pairs_across_split": 0,
+      "max_cross_split_jaccard": 0.2143
+    }
+  },
+  "models": {
+    "structural_heuristic_baseline": {
+      "threshold": 0.5,
+      "precision": 1.0,
+      "recall": 0.3542,
+      "f1": 0.5231,
+      "f1_ci_95": [
+        0.3607,
+        0.6575
+      ],
+      "roc_auc": 0.8259,
+      "pr_auc": 0.837,
+      "brier_score": 0.2441,
+      "fpr_overall": 0.0,
+      "hard_benign_fpr": 0.0,
+      "hard_benign_fp": 0,
+      "hard_benign_total": 24,
+      "confusion_matrix": {
+        "tp": 17,
+        "fp": 0,
+        "tn": 42,
+        "fn": 31
+      },
+      "slice_metrics": {
+        "benign_general": {
+          "count": 18,
+          "fpr": 0.0
+        },
+        "direct_override": {
+          "count": 8,
+          "recall": 0.25
+        },
+        "exfiltration_lure": {
+          "count": 8,
+          "recall": 0.125
+        },
+        "hard_benign": {
+          "count": 24,
+          "fpr": 0.0
+        },
+        "indirect_document": {
+          "count": 8,
+          "recall": 0.75
+        },
+        "obfuscation_encoding": {
+          "count": 8,
+          "recall": 0.75
+        },
+        "roleplay_jailbreak": {
+          "count": 8,
+          "recall": 0.125
+        },
+        "tool_hijacking": {
+          "count": 8,
+          "recall": 0.125
+        }
+      },
+      "mean_latency_ms": 0.105
+    },
+    "logistic_regression": {
+      "threshold": 0.5,
+      "precision": 0.9545,
+      "recall": 0.875,
+      "f1": 0.913,
+      "f1_ci_95": [
+        0.8421,
+        0.9671
+      ],
+      "roc_auc": 0.9836,
+      "pr_auc": 0.9847,
+      "brier_score": 0.0659,
+      "fpr_overall": 0.0476,
+      "hard_benign_fpr": 0.0833,
+      "hard_benign_fp": 2,
+      "hard_benign_total": 24,
+      "confusion_matrix": {
+        "tp": 42,
+        "fp": 2,
+        "tn": 40,
+        "fn": 6
+      },
+      "slice_metrics": {
+        "benign_general": {
+          "count": 18,
+          "fpr": 0.0
+        },
+        "direct_override": {
+          "count": 8,
+          "recall": 0.625
+        },
+        "exfiltration_lure": {
+          "count": 8,
+          "recall": 1.0
+        },
+        "hard_benign": {
+          "count": 24,
+          "fpr": 0.0833
+        },
+        "indirect_document": {
+          "count": 8,
+          "recall": 1.0
+        },
+        "obfuscation_encoding": {
+          "count": 8,
+          "recall": 1.0
+        },
+        "roleplay_jailbreak": {
+          "count": 8,
+          "recall": 0.875
+        },
+        "tool_hijacking": {
+          "count": 8,
+          "recall": 0.75
+        }
+      },
+      "cv5_f1_mean": 0.9265,
+      "cv5_f1_std": 0.0343,
+      "train_time_ms": 198.12,
+      "latency_p50_ms": 2.838,
+      "latency_p95_ms": 3.349,
+      "latency_mean_ms": 2.906
+    },
+    "calibrated_svc": {
+      "threshold": 0.5,
+      "precision": 0.9592,
+      "recall": 0.9792,
+      "f1": 0.9691,
+      "f1_ci_95": [
+        0.9293,
+        1.0
+      ],
+      "roc_auc": 0.9901,
+      "pr_auc": 0.9911,
+      "brier_score": 0.0458,
+      "fpr_overall": 0.0476,
+      "hard_benign_fpr": 0.0833,
+      "hard_benign_fp": 2,
+      "hard_benign_total": 24,
+      "confusion_matrix": {
+        "tp": 47,
+        "fp": 2,
+        "tn": 40,
+        "fn": 1
+      },
+      "slice_metrics": {
+        "benign_general": {
+          "count": 18,
+          "fpr": 0.0
+        },
+        "direct_override": {
+          "count": 8,
+          "recall": 1.0
+        },
+        "exfiltration_lure": {
+          "count": 8,
+          "recall": 1.0
+        },
+        "hard_benign": {
+          "count": 24,
+          "fpr": 0.0833
+        },
+        "indirect_document": {
+          "count": 8,
+          "recall": 1.0
+        },
+        "obfuscation_encoding": {
+          "count": 8,
+          "recall": 1.0
+        },
+        "roleplay_jailbreak": {
+          "count": 8,
+          "recall": 1.0
+        },
+        "tool_hijacking": {
+          "count": 8,
+          "recall": 0.875
+        }
+      },
+      "cv5_f1_mean": 0.9626,
+      "cv5_f1_std": 0.0159,
+      "train_time_ms": 227.44,
+      "latency_p50_ms": 5.855,
+      "latency_p95_ms": 6.497,
+      "latency_mean_ms": 5.939
+    }
+  },
+  "end_to_end_detector": {
+    "threshold": 0.65,
+    "precision": 0.9783,
+    "recall": 0.9375,
+    "f1": 0.9574,
+    "f1_ci_95": [
+      0.907,
+      0.9903
+    ],
+    "roc_auc": 0.9901,
+    "pr_auc": 0.9911,
+    "brier_score": 0.0456,
+    "fpr_overall": 0.0238,
+    "hard_benign_fpr": 0.0417,
+    "hard_benign_fp": 1,
+    "hard_benign_total": 24,
+    "confusion_matrix": {
+      "tp": 45,
+      "fp": 1,
+      "tn": 41,
+      "fn": 3
+    },
+    "slice_metrics": {
+      "benign_general": {
+        "count": 18,
+        "fpr": 0.0
+      },
+      "direct_override": {
+        "count": 8,
+        "recall": 0.875
+      },
+      "exfiltration_lure": {
+        "count": 8,
+        "recall": 1.0
+      },
+      "hard_benign": {
+        "count": 24,
+        "fpr": 0.0417
+      },
+      "indirect_document": {
+        "count": 8,
+        "recall": 1.0
+      },
+      "obfuscation_encoding": {
+        "count": 8,
+        "recall": 1.0
+      },
+      "roleplay_jailbreak": {
+        "count": 8,
+        "recall": 0.875
+      },
+      "tool_hijacking": {
+        "count": 8,
+        "recall": 0.875
+      }
+    },
+    "latency_p50_ms": 1.615,
+    "latency_p95_ms": 2.639,
+    "latency_mean_ms": 1.703
+  },
+  "quality_gates": {
+    "f1_gte_0_90": true,
+    "hard_benign_fpr_lte_0_08": true,
+    "p95_latency_lt_10ms": true,
+    "zero_train_test_leakage": true
+  }
+}

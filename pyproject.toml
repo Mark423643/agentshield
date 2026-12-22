@@ -1,0 +1,48 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "agentshield"
+version = "0.1.0"
+description = "4-layer Runtime Security Firewall and Red-Team Sandbox for AI Agents (MCP / Tool Calls)"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.115.0",
+    "joblib>=1.4.0",
+    "numpy>=1.26.0",
+    "pydantic>=2.9.0",
+    "scikit-learn>=1.5.0",
+    "uvicorn>=0.30.0",
+]
+
+[project.scripts]
+agentshield-mcp-proxy = "agentshield.mcp_proxy:main"
+agentshield-web = "agentshield.web.app:main"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.27.0",
+    "pytest>=8.3.0",
+    "ruff>=0.6.0",
+]
+
+[tool.uv]
+package = true
+
+[tool.hatch.build.targets.wheel]
+packages = ["agentshield"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra -q"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+"data/build_dataset.py" = ["E501"]
