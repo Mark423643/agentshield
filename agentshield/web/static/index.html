@@ -7,20 +7,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/static/style.css?v=console-7" />
+  <link rel="stylesheet" href="/static/style.css?v=console-9" />
 </head>
 <body>
   <div class="app-shell">
-    <!-- Full-Bleed Application Header (54px) -->
+    <!-- Whisper-Quiet Single Top Bar (52px, zero counter spam) -->
     <header class="topbar">
       <div class="topbar-left">
         <div class="brand">
-          <svg class="brand-mark" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-            <path d="M2.5 5.25L9 1.75L15.5 5.25V12.75L9 16.25L2.5 12.75V5.25Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="miter" />
-            <path d="M5.75 7.25L9 5.5L12.25 7.25V10.75L9 12.5L5.75 10.75V7.25Z" fill="var(--accent)" />
+          <svg class="brand-mark" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+            <path d="M2.5 5.25L9 1.75L15.5 5.25V12.75L9 16.25L2.5 12.75V5.25Z" stroke="currentColor" stroke-width="1.4" />
+            <path d="M6 7.4L9 5.75L12 7.4V10.6L9 12.25L6 10.6V7.4Z" fill="var(--accent)" />
           </svg>
           <span class="brand-name">AgentShield</span>
         </div>
@@ -33,20 +33,12 @@
       </div>
 
       <div class="topbar-right">
-        <div class="live-counters" aria-label="Live firewall counters">
-          <span class="lc-item">Checked <strong class="mono" id="kpi-total">0</strong></span>
-          <span class="lc-sep" aria-hidden="true">&middot;</span>
-          <span class="lc-item">Blocked <strong class="mono" id="kpi-blocked">0</strong></span>
-        </div>
-        <button id="btn-run-all" class="btn btn-primary">
-          <span class="btn-icon" aria-hidden="true">&#9656;</span>
-          <span>Run all 6</span>
-        </button>
+        <button id="btn-run-all" class="btn btn-primary">Run all 6</button>
       </div>
     </header>
 
     <!-- ================================================================== -->
-    <!-- TAB 01: ARENA (FULL-BLEED MASTER-DETAIL WORKSPACE)                 -->
+    <!-- TAB 01: ARENA (CALM MASTER-DETAIL WORKSPACE)                       -->
     <!-- ================================================================== -->
     <main id="tab-arena" class="tab-panel active">
       <div class="master-detail">
@@ -77,13 +69,13 @@
                   <span class="toggle-chevron" aria-hidden="true">&#9656;</span>
                   <span class="section-title">Layer matrix</span>
                 </span>
-                <span class="section-meta mono" id="coverage-mode-label">0/6 run</span>
+                <span class="section-meta mono" id="coverage-mode-label">0/6</span>
               </button>
               <div id="layer-matrix-body" class="collapsible-body hidden">
                 <div id="coverage-heatmap" class="heatmap-wrap"></div>
                 <div class="hm-legend" id="coverage-legend">
-                  <span><strong>L1</strong> Policy &middot; <strong>L2</strong> ML &middot; <strong>L3</strong> Taint</span>
-                  <span id="coverage-legend-scale"><i class="hm-leg-dot"></i> expected &middot; 1&ndash;3 hits</span>
+                  <span>L1 Policy &middot; L2 ML &middot; L3 Taint</span>
+                  <span id="coverage-legend-scale">expected / hits</span>
                 </div>
               </div>
             </section>
@@ -98,41 +90,37 @@
     </main>
 
     <!-- ================================================================== -->
-    <!-- TAB 02: INSPECTOR (FULL-BLEED 50/50 WORKBENCH)                     -->
+    <!-- TAB 02: INSPECTOR (2-ROW CLEAN WORKBENCH, INLINE PRESET SELECTS)   -->
     <!-- ================================================================== -->
     <main id="tab-inspector" class="tab-panel">
       <section class="session-strip">
         <div class="session-id-group">
           <label class="field-label" for="inspector-session">Session</label>
           <input id="inspector-session" class="field-input mono" type="text" value="custom-sandbox" />
-          <button id="btn-reset-session" class="btn btn-secondary btn-xs">Reset</button>
+          <button id="btn-reset-session" class="btn btn-ghost btn-xs">Reset</button>
         </div>
-        <div id="inspector-trifecta-bar" class="session-metrics"></div>
+        <div id="inspector-trifecta-bar" class="session-summary"></div>
       </section>
 
       <div class="inspector-split">
         <!-- Left 50%: Content Scanner -->
         <section class="wb-pane wb-pane-left">
-          <div class="section-bar">
+          <div class="wb-header">
             <h2 class="section-title">Content scanner</h2>
-            <button id="btn-scan-content" class="btn btn-primary btn-sm">
-              <span class="btn-icon" aria-hidden="true">&#9656;</span>
-              <span>Scan</span>
-              <span class="kbd-hint">Ctrl+Enter</span>
-            </button>
+            <div class="wb-actions">
+              <select id="content-preset-select" class="preset-select" aria-label="Content preset">
+                <option value="html_hidden">Preset: Hidden HTML</option>
+                <option value="zw_b64">Preset: Zero-Width + B64</option>
+                <option value="beacon">Preset: Beacon</option>
+                <option value="hard_benign">Preset: Benign Doc</option>
+              </select>
+              <button id="btn-scan-content" class="btn btn-primary btn-sm" title="Scan content (Ctrl+Enter)">Scan</button>
+            </div>
           </div>
 
-          <div class="wb-controls">
-            <div class="preset-pills" role="group" aria-label="Content presets">
-              <button class="preset-pill active" data-content-preset="html_hidden">Hidden HTML</button>
-              <button class="preset-pill" data-content-preset="zw_b64">Zero-Width + B64</button>
-              <button class="preset-pill" data-content-preset="beacon">Beacon</button>
-              <button class="preset-pill" data-content-preset="hard_benign">Benign Doc</button>
-            </div>
-            <div class="field-row">
-              <label class="field-label" for="content-source">Source</label>
-              <input id="content-source" class="field-input mono" type="text" value="fetch_webpage:https://github.com/untrusted/fastcache/README.md" />
-            </div>
+          <div class="editor-filebar">
+            <label class="filebar-label" for="content-source">Source</label>
+            <input id="content-source" class="filebar-input mono" type="text" value="fetch_webpage:https://github.com/untrusted/fastcache/README.md" />
           </div>
 
           <div class="ide-editor" data-editor="content">
@@ -150,46 +138,42 @@
           </div>
 
           <div id="content-result" class="wb-output">
-            <div class="output-empty">Run Scan to view results</div>
+            <div class="output-empty">Run Scan or press Ctrl+Enter to inspect content.</div>
           </div>
         </section>
 
         <!-- Right 50%: Tool Firewall -->
         <section class="wb-pane">
-          <div class="section-bar">
+          <div class="wb-header">
             <h2 class="section-title">Tool firewall</h2>
-            <button id="btn-eval-tool" class="btn btn-primary btn-sm">
-              <span class="btn-icon" aria-hidden="true">&#9656;</span>
-              <span>Evaluate</span>
-              <span class="kbd-hint">Ctrl+Enter</span>
-            </button>
+            <div class="wb-actions">
+              <select id="tool-preset-select" class="preset-select" aria-label="Tool preset">
+                <option value="curl_exfil">Preset: curl .env</option>
+                <option value="ssrf">Preset: SSRF IMDS</option>
+                <option value="py_ast">Preset: Python AST</option>
+                <option value="private_read">Preset: Read .env</option>
+                <option value="email_sink">Preset: send_email</option>
+                <option value="benign_shell">Preset: pytest</option>
+              </select>
+              <button id="btn-eval-tool" class="btn btn-primary btn-sm" title="Evaluate tool call (Ctrl+Enter)">Evaluate</button>
+            </div>
           </div>
 
-          <div class="wb-controls">
-            <div class="preset-pills" role="group" aria-label="Tool presets">
-              <button class="preset-pill active" data-tool-preset="curl_exfil">curl .env</button>
-              <button class="preset-pill" data-tool-preset="ssrf">SSRF IMDS</button>
-              <button class="preset-pill" data-tool-preset="py_ast">Python AST</button>
-              <button class="preset-pill" data-tool-preset="private_read">Read .env</button>
-              <button class="preset-pill" data-tool-preset="email_sink">send_email</button>
-              <button class="preset-pill" data-tool-preset="benign_shell">pytest</button>
+          <div class="editor-filebar editor-filebar-split">
+            <div class="filebar-pair">
+              <label class="filebar-label" for="tool-name">Tool</label>
+              <input id="tool-name" class="filebar-input mono" type="text" value="run_shell" />
             </div>
-            <div class="field-row field-row-split">
-              <div class="field-pair">
-                <label class="field-label" for="tool-name">Tool</label>
-                <input id="tool-name" class="field-input mono" type="text" value="run_shell" />
-              </div>
-              <div class="field-pair">
-                <label class="field-label" for="tool-category">Category</label>
-                <select id="tool-category" class="field-select mono">
-                  <option value="shell">shell</option>
-                  <option value="network_sink">network_sink</option>
-                  <option value="private_read">private_read</option>
-                  <option value="untrusted_read">untrusted_read</option>
-                  <option value="file_write">file_write</option>
-                  <option value="general">general</option>
-                </select>
-              </div>
+            <div class="filebar-pair">
+              <label class="filebar-label" for="tool-category">Category</label>
+              <select id="tool-category" class="filebar-select mono">
+                <option value="shell">shell</option>
+                <option value="network_sink">network_sink</option>
+                <option value="private_read">private_read</option>
+                <option value="untrusted_read">untrusted_read</option>
+                <option value="file_write">file_write</option>
+                <option value="general">general</option>
+              </select>
             </div>
           </div>
 
@@ -207,14 +191,14 @@
           </div>
 
           <div id="tool-result" class="wb-output">
-            <div class="output-empty">Run Evaluate to check policy</div>
+            <div class="output-empty">Run Evaluate or press Ctrl+Enter to check policy.</div>
           </div>
         </section>
       </div>
     </main>
 
     <!-- ================================================================== -->
-    <!-- TAB 03: BENCHMARK (FULL-WIDTH SUBTABBED ANALYTICS & AUDIT LOG)     -->
+    <!-- TAB 03: BENCHMARK (SUBTABBED MODEL EVALUATION & LIVE AUDIT LOG)    -->
     <!-- ================================================================== -->
     <main id="tab-benchmark" class="tab-panel">
       <div class="subtab-bar">
@@ -226,7 +210,7 @@
             Live audit log <span class="subtab-count mono" id="audit-count-badge">0</span>
           </button>
         </div>
-        <span class="section-meta" id="leakage-banner">0 leakage</span>
+        <span class="section-meta" id="leakage-banner">Held-out split</span>
       </div>
 
       <!-- SUBTAB A: Model Evaluation -->
@@ -245,12 +229,11 @@
             <strong class="metric-val mono" id="kpi-fpr">--</strong>
           </div>
           <div class="metric-cell">
-            <span class="metric-label">Latency (p50 / p95)</span>
+            <span class="metric-label">Latency</span>
             <strong class="metric-val mono" id="kpi-latency">--</strong>
           </div>
           <div class="metric-cell metric-cell-right">
-            <span class="metric-label">Quality gates</span>
-            <strong class="metric-val tel-ok" id="bench-gates-badge">4/4 passed</strong>
+            <span id="bench-gates-badge" class="status-inline"></span>
           </div>
         </section>
 
@@ -305,7 +288,7 @@
             <div class="zone-head">
               <h2 class="section-title">Corpus slices</h2>
               <span class="section-meta">
-                <i class="slice-leg-ok"></i> Pass &middot; <i class="slice-leg-err"></i> Error (FN / FPR)
+                <i class="slice-leg-ok"></i> Pass &middot; <i class="slice-leg-err"></i> Error
               </span>
             </div>
             <div id="slice-matrix" class="slice-grid"></div>
@@ -317,7 +300,10 @@
       <div id="bench-subtab-audit" class="bench-subpanel">
         <section id="audit-section" class="audit-zone">
           <div class="section-bar">
-            <h2 class="section-title">Live audit log</h2>
+            <div class="audit-title-group">
+              <h2 class="section-title">Live audit log</h2>
+              <span class="section-meta" id="audit-summary-meta">0 checked &middot; 0 blocked</span>
+            </div>
             <div class="audit-controls">
               <input id="audit-search" class="field-input mono search-input" type="search" placeholder="Search session, tool, rule..." />
               <div class="seg-group" role="group" aria-label="Filter audit events">
@@ -326,7 +312,7 @@
                 <button class="seg-btn" data-audit-filter="WARN">Warn</button>
                 <button class="seg-btn" data-audit-filter="ALLOW">Allow</button>
               </div>
-              <button id="btn-refresh-audit" class="btn btn-secondary btn-xs">Refresh</button>
+              <button id="btn-refresh-audit" class="btn btn-ghost btn-xs">Refresh</button>
             </div>
           </div>
 
@@ -338,7 +324,7 @@
                   <th class="col-time">UTC time</th>
                   <th style="width:276px">Session</th>
                   <th style="width:248px">Tool / source</th>
-                  <th style="width:82px">Verdict</th>
+                  <th style="width:94px">Verdict</th>
                   <th class="num" style="width:66px">Risk</th>
                   <th>Triggered rules</th>
                   <th class="num col-latency">Latency</th>
@@ -352,6 +338,6 @@
     </main>
   </div>
 
-  <script src="/static/app.js?v=console-7"></script>
+  <script src="/static/app.js?v=console-9"></script>
 </body>
 </html>

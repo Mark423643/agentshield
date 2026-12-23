@@ -11,8 +11,6 @@
     auditFilter: "",
     auditSearch: "",
     expandedAuditKey: null,
-    activeContentPreset: "html_hidden",
-    activeToolPreset: "curl_exfil",
     chartMode: "models",
     benchmark: null,
     auditEvents: [],
@@ -119,14 +117,47 @@
       .replaceAll("'", "&#39;");
   }
 
-  function layerStamp(layer) {
-    if (layer === "policy") return '<span class="layer-stamp">L1</span>';
-    if (layer === "ml_detector") return '<span class="layer-stamp">L2</span>';
-    return '<span class="layer-stamp">L3</span>';
+  function layerLabel(layer) {
+    if (layer === "policy") return "Layer 1";
+    if (layer === "ml_detector") return "Layer 2";
+    return "Layer 3";
   }
 
-  function verdictTag(decision) {
-    return `<span class="verdict-text verdict-${escapeHtml(decision)}">${escapeHtml(decision)}</span>`;
+  function statusInline(decision) {
+    const labelMap = {
+      BLOCK: "Blocked",
+      ALLOW: "Allowed",
+      WARN: "Warning",
+      PASS: "Passed",
+      FAIL: "Failed",
+    };
+    const label = labelMap[decision] || decision;
+    const toneCls = decision === "PASS" ? "ALLOW" : decision === "FAIL" ? "BLOCK" : decision;
+    return `<span class="status-inline status-text-${escapeHtml(toneCls)}">${escapeHtml(label)}</span>`;
+  }
+
+  // Plain factual session summary (no status dots or redundant "Clean" labels)
+  function renderSessionSummary(snapshot) {
+    if (!snapshot) return "";
+    const taintScore = Number(snapshot.taint_score || 0);
+    const sinkCount = (snapshot.sinks_attempted || []).length;
+    const armed = Boolean(snapshot.trifecta_armed);
+
+    const parts = [
+      `Taint <span class="mono">${taintScore.toFixed(2)}</span>`,
+      snapshot.private_data_accessed ? "Private data accessed" : "Private data isolated",
+      `${sinkCount} ${sinkCount === 1 ? "sink" : "sinks"}`,
+    ];
+
+    if (armed) {
+      return `
+        <span class="status-inline status-text-BLOCK">Trifecta armed</span>
+        <span class="meta-sep">&middot;</span>
+        <span>${parts.join(" &middot; ")}</span>
+      `;
+    }
+
+    return `<span>${parts.join(" &middot; ")}</span>`;
   }
 
   // --- SYNTAX HIGHLIGHTERS (100% ESCAPED) ---
@@ -334,14 +365,14 @@
       .map((t) => {
         const x = xOf(t);
         return `
-          <line x1="${x.toFixed(1)}" y1="${pad.top}" x2="${x.toFixed(1)}" y2="${pad.top + plotH}" stroke="#1E242E"/>
-          <text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#8E99AC" font-size="11" font-family="IBM Plex Mono, monospace">${t.toFixed(1)}</text>
+          <line x1="${x.toFixed(1)}" y1="${pad.top}" x2="${x.toFixed(1)}" y2="${pad.top + plotH}" stroke="#20252E"/>
+          <text x="${x.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#7F8998" font-size="11" font-family="IBM Plex Mono, monospace">${t.toFixed(1)}</text>
         `;
       })
       .join("");
 
     const gateX = xOf(0.9);
-    const gateLine = `<line x1="${gateX.toFixed(1)}" y1="${pad.top}" x2="${gateX.toFixed(1)}" y2="${pad.top + plotH}" stroke="#38C172" stroke-opacity="0.48" stroke-dasharray="3 3"/>`;
+    const gateLine = `<line x1="${gateX.toFixed(1)}" y1="${pad.top}" x2="${gateX.toFixed(1)}" y2="${pad.top + plotH}" stroke="#45B87B" stroke-opacity="0.45" stroke-dasharray="3 3"/>`;
 
     const rowH = plotH / items.length;
     const rowsSvg = items
@@ -350,16 +381,16 @@
         const xLow = xOf(it.m.f1_ci_95[0]);
         const xHigh = xOf(it.m.f1_ci_95[1]);
         const xVal = xOf(it.m.f1);
-        const color = it.highlight ? "#45B7B2" : "#8E99AC";
+        const color = it.highlight ? "#7FA3C7" : "#7F8998";
         return `
           <g class="chart-hit" data-idx="${idx}">
             <rect x="0" y="${(cy - rowH / 2).toFixed(1)}" width="${W}" height="${rowH.toFixed(1)}" fill="transparent"/>
-            <text x="${pad.left - 12}" y="${(cy + 4).toFixed(1)}" text-anchor="end" fill="${it.highlight ? "#F0F3F7" : "#B4BECE"}" font-size="12" font-family="IBM Plex Sans, sans-serif" font-weight="${it.highlight ? "600" : "400"}">${it.label}</text>
+            <text x="${pad.left - 12}" y="${(cy + 4).toFixed(1)}" text-anchor="end" fill="${it.highlight ? "#EBEEF3" : "#A6B0BE"}" font-size="12" font-family="IBM Plex Sans, sans-serif" font-weight="${it.highlight ? "600" : "400"}">${it.label}</text>
             <line x1="${xLow.toFixed(1)}" y1="${cy.toFixed(1)}" x2="${xHigh.toFixed(1)}" y2="${cy.toFixed(1)}" stroke="${color}" stroke-width="${it.highlight ? "2.4" : "1.4"}"/>
             <line x1="${xLow.toFixed(1)}" y1="${(cy - 4).toFixed(1)}" x2="${xLow.toFixed(1)}" y2="${(cy + 4).toFixed(1)}" stroke="${color}" stroke-width="1.3"/>
             <line x1="${xHigh.toFixed(1)}" y1="${(cy - 4).toFixed(1)}" x2="${xHigh.toFixed(1)}" y2="${(cy + 4).toFixed(1)}" stroke="${color}" stroke-width="1.3"/>
             <circle cx="${xVal.toFixed(1)}" cy="${cy.toFixed(1)}" r="${it.highlight ? "4" : "3"}" fill="${color}"/>
-            <text x="${(W - 4).toFixed(1)}" y="${(cy + 4).toFixed(1)}" text-anchor="end" fill="${it.highlight ? "#F0F3F7" : "#8E99AC"}" font-size="11.5" font-family="IBM Plex Mono, monospace" font-weight="${it.highlight ? "600" : "400"}">${it.m.f1.toFixed(3)}</text>
+            <text x="${(W - 4).toFixed(1)}" y="${(cy + 4).toFixed(1)}" text-anchor="end" fill="${it.highlight ? "#EBEEF3" : "#7F8998"}" font-size="11.5" font-family="IBM Plex Mono, monospace" font-weight="${it.highlight ? "500" : "400"}">${it.m.f1.toFixed(3)}</text>
           </g>
         `;
       })
@@ -426,14 +457,14 @@
         const v = t * maxY;
         const y = yOf(v);
         return `
-          <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="#1E242E"/>
-          <text x="${pad.left - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#8E99AC" font-size="11" font-family="IBM Plex Mono, monospace">${v.toFixed(1)}</text>
+          <line x1="${pad.left}" y1="${y.toFixed(1)}" x2="${W - pad.right}" y2="${y.toFixed(1)}" stroke="#20252E"/>
+          <text x="${pad.left - 6}" y="${(y + 3.5).toFixed(1)}" text-anchor="end" fill="#7F8998" font-size="11" font-family="IBM Plex Mono, monospace">${v.toFixed(1)}</text>
         `;
       })
       .join("");
 
     const p95Y = yOf(p95);
-    const p95Line = `<line x1="${pad.left}" y1="${p95Y.toFixed(1)}" x2="${W - pad.right}" y2="${p95Y.toFixed(1)}" stroke="#8E99AC" stroke-dasharray="3 3"/>`;
+    const p95Line = `<line x1="${pad.left}" y1="${p95Y.toFixed(1)}" x2="${W - pad.right}" y2="${p95Y.toFixed(1)}" stroke="#7F8998" stroke-dasharray="3 3"/>`;
 
     const slotW = plotW / bars.length;
     const barW = Math.min(34, Math.max(6, slotW * 0.56));
@@ -444,10 +475,10 @@
         const cx = pad.left + slotW * (i + 0.5);
         const y = yOf(b.val);
         const h = Math.max(2, pad.top + plotH - y);
-        const fill = b.hl ? "#EF5350" : "#45B7B2";
+        const fill = b.hl ? "#E05D5A" : "#7FA3C7";
         const lbl =
           i % labelStep === 0 || i === bars.length - 1
-            ? `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#8E99AC" font-size="10.5" font-family="IBM Plex Mono, monospace">${escapeHtml(b.label)}</text>`
+            ? `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="#7F8998" font-size="10.5" font-family="IBM Plex Mono, monospace">${escapeHtml(b.label)}</text>`
             : "";
         return `
           <g class="chart-hit" data-idx="${i}">
@@ -488,15 +519,10 @@
     if (!host || state.scenarios.length === 0) return;
 
     const executedCount = Object.keys(state.scenarioResults).length;
-    if (modeLabel) modeLabel.textContent = `${executedCount}/${state.scenarios.length} run`;
+    if (modeLabel) modeLabel.textContent = `${executedCount}/${state.scenarios.length}`;
     if (scaleLegend) {
-      if (executedCount === 0) {
-        scaleLegend.innerHTML = '<i class="hm-leg-dot"></i> expected &middot; &middot; inactive';
-      } else if (executedCount === state.scenarios.length) {
-        scaleLegend.innerHTML = "1&ndash;3 live hits &middot; &middot; 0 hits";
-      } else {
-        scaleLegend.innerHTML = '<i class="hm-leg-dot"></i> expected &middot; 1&ndash;3 live hits';
-      }
+      scaleLegend.textContent =
+        executedCount === state.scenarios.length ? "1–3 live hits" : "expected / hits";
     }
 
     const head = `
@@ -547,7 +573,7 @@
           <div class="hm-row ${isSel ? "selected" : ""} ${isHov ? "is-hovered" : ""}" data-scenario-id="${escapeHtml(sc.scenario_id)}" title="${escapeHtml(sc.title)}">
             <span class="hm-row-label">${escapeHtml(label)}</span>
             ${c1}${c2}${c3}
-            <div class="hm-cell ${verdictCls}">${verdict === "BLOCK" ? "BLK" : "OK"}</div>
+            <div class="hm-cell ${verdictCls}">${verdict === "BLOCK" ? "Block" : "Allow"}</div>
           </div>
         `;
       })
@@ -563,38 +589,9 @@
     });
   }
 
-  // --- SESSION TAINT STRIP (Unified IBM Plex Sans, Mono ONLY for Numbers) ---
-  function renderFlowCells(snapshot) {
-    if (!snapshot) return "";
-    const taintScore = Number(snapshot.taint_score || 0);
-    const sinkCount = (snapshot.sinks_attempted || []).length;
-    const armed = Boolean(snapshot.trifecta_armed);
-    const statusLabel = armed ? "ARMED" : String(snapshot.risk_level || "CLEAN");
-    const statusCls = armed || taintScore >= 0.65 ? "tel-danger" : snapshot.tainted ? "tel-warn" : "tel-ok";
-
-    return `
-      <div class="flow-cell">
-        <span class="flow-label">Taint</span>
-        <strong class="flow-val mono ${taintScore >= 0.65 ? "tel-danger" : taintScore > 0 ? "tel-warn" : ""}">${taintScore.toFixed(2)}</strong>
-      </div>
-      <div class="flow-cell">
-        <span class="flow-label">Private data</span>
-        <strong class="flow-val ${snapshot.private_data_accessed ? "tel-danger" : ""}">${snapshot.private_data_accessed ? "Accessed" : "Isolated"}</strong>
-      </div>
-      <div class="flow-cell">
-        <span class="flow-label">External sinks</span>
-        <strong class="flow-val mono ${sinkCount > 0 ? "tel-warn" : ""}">${sinkCount}</strong>
-      </div>
-      <div class="flow-cell">
-        <span class="flow-label">State</span>
-        <strong class="flow-val ${statusCls}">${escapeHtml(statusLabel)}</strong>
-      </div>
-    `;
-  }
-
   function updateInspectorTelemetry(snapshot) {
     const host = document.getElementById("inspector-trifecta-bar");
-    if (host && snapshot) host.innerHTML = renderFlowCells(snapshot);
+    if (host && snapshot) host.innerHTML = renderSessionSummary(snapshot);
   }
 
   function renderFindings(findings, includeEvidence = true) {
@@ -606,10 +603,8 @@
         (f) => `
           <div class="finding-row">
             <div class="finding-top">
-              ${layerStamp(f.layer)}
-              ${verdictTag(f.severity)}
               <span class="finding-rule mono">${escapeHtml(f.rule_id)}</span>
-              <span class="finding-score mono">${Number(f.score).toFixed(2)}</span>
+              <span class="finding-meta">${layerLabel(f.layer)} &middot; <span class="mono">${Number(f.score).toFixed(2)}</span></span>
             </div>
             <div class="finding-msg">${escapeHtml(f.message)}</div>
             ${includeEvidence && f.evidence ? `<div class="finding-evidence">${escapeHtml(f.evidence)}</div>` : ""}
@@ -706,6 +701,7 @@
     host.innerHTML = items
       .map((sc) => {
         const res = state.scenarioResults[sc.scenario_id];
+        const decision = res ? res.actual_decision : sc.expected_decision;
         const isSelected = state.selectedScenarioId === sc.scenario_id;
         const isHovered = state.hoveredScenarioId === sc.scenario_id;
         const rightHtml = res
@@ -715,7 +711,7 @@
           <button class="scenario-row ${isSelected ? "selected" : ""} ${isHovered ? "is-hovered" : ""}" data-scenario-id="${escapeHtml(sc.scenario_id)}" role="listitem">
             <div class="sc-top">
               <span class="sc-title">${escapeHtml(sc.title.replaceAll("->", "→"))}</span>
-              ${verdictTag(res ? res.actual_decision : sc.expected_decision)}
+              ${statusInline(decision)}
             </div>
             <div class="sc-meta">
               <span>${escapeHtml(sc.owasp_ref)}</span>
@@ -750,7 +746,7 @@
     renderCoverageHeatmap();
 
     const out = document.getElementById("arena-output");
-    out.innerHTML = '<div class="detail-empty">Running multi-step scenario...</div>';
+    out.innerHTML = '<div class="detail-empty">Running scenario...</div>';
 
     try {
       const trace = await apiJson(`/api/scenarios/${encodeURIComponent(scenarioId)}/run`, {
@@ -762,7 +758,7 @@
       renderScenarioTrace(trace);
       await loadAuditLog();
     } catch (err) {
-      out.innerHTML = `<div class="detail-empty">${verdictTag("BLOCK")} ${escapeHtml(err.message)}</div>`;
+      out.innerHTML = `<div class="detail-empty">${statusInline("BLOCK")} ${escapeHtml(err.message)}</div>`;
     }
   }
 
@@ -782,7 +778,7 @@
               ${renderNumberedJson(st.arguments)}
               ${
                 st.redacted_arguments
-                  ? `<div class="code-label">Redacted payload (secret leak prevented)</div>
+                  ? `<div class="code-label">Redacted payload</div>
                      ${renderNumberedJson(st.redacted_arguments)}`
                   : ""
               }
@@ -793,19 +789,21 @@
             <div class="step-header-block">
               <div class="step-head">
                 <div class="step-head-left">
-                  <span class="step-badge step-badge-${escapeHtml(st.decision)}">${idx + 1}</span>
+                  <span class="step-num">${idx + 1}.</span>
                   <span class="step-title">${escapeHtml(cleanTitle)}</span>
                 </div>
                 <div class="step-metrics">
                   <span class="step-latency mono">${Number(st.latency_ms).toFixed(2)} ms</span>
-                  ${verdictTag(st.decision)}
+                  ${statusInline(st.decision)}
                 </div>
               </div>
               <div class="step-desc">${escapeHtml(st.description)}</div>
             </div>
-            ${bodyHtml}
-            ${renderFindings(st.findings, false)}
-            ${renderArenaStepDisclosure(st, idx)}
+            <div class="step-body-indent">
+              ${bodyHtml}
+              ${renderFindings(st.findings, false)}
+              ${renderArenaStepDisclosure(st, idx)}
+            </div>
           </article>
         `;
       })
@@ -815,15 +813,18 @@
       <div class="detail-head">
         <div>
           <h2>${escapeHtml(trace.title.replaceAll("->", "→"))}</h2>
-          <div class="detail-sub" title="Session ID: ${escapeHtml(trace.session_id)}">${escapeHtml(trace.attack_family)} &middot; ${escapeHtml(trace.owasp_ref)}</div>
+          <div class="detail-meta-stack" title="Session ID: ${escapeHtml(trace.session_id)}">
+            <span>${escapeHtml(trace.attack_family)} &middot; ${escapeHtml(trace.owasp_ref)}</span>
+            <span class="meta-sep">|</span>
+            ${renderSessionSummary(trace.final_taint_snapshot)}
+          </div>
         </div>
         <div class="detail-actions">
           <span class="step-latency mono">${Number(trace.total_latency_ms).toFixed(2)} ms</span>
-          ${verdictTag(trace.actual_decision)}
-          <button class="btn btn-secondary btn-xs" id="btn-rerun-selected">Re-run</button>
+          ${statusInline(trace.actual_decision)}
+          <button class="btn btn-ghost btn-xs" id="btn-rerun-selected">Re-run</button>
         </div>
       </div>
-      <div class="flow-strip">${renderFlowCells(trace.final_taint_snapshot)}</div>
       <div class="step-list">${stepsHtml}</div>
     `;
 
@@ -849,7 +850,7 @@
     const btn = document.getElementById("btn-run-all");
     const out = document.getElementById("arena-output");
     btn.disabled = true;
-    btn.innerHTML = "<span>Running...</span>";
+    btn.textContent = "Running...";
     out.innerHTML = '<div class="detail-empty">Running all 6 scenarios...</div>';
 
     try {
@@ -870,9 +871,9 @@
         <div class="detail-head">
           <div>
             <h2>Suite: ${passed}/${results.length} matched</h2>
-            <div class="detail-sub">Click any row below or on the left to inspect its step-by-step trace.</div>
+            <div class="detail-meta-stack">Select any row to inspect its step-by-step trace.</div>
           </div>
-          <span class="verdict-text ${passed === results.length ? "verdict-ALLOW" : "verdict-BLOCK"}">${passed === results.length ? "PASS" : "FAIL"}</span>
+          ${statusInline(passed === results.length ? "PASS" : "FAIL")}
         </div>
         <div class="table-wrap">
           <table class="data-table">
@@ -891,8 +892,8 @@
                   (r) => `
                     <tr class="batch-row" data-scenario-id="${escapeHtml(r.scenario_id)}" style="cursor:pointer">
                       <td><span class="pipeline-name">${escapeHtml(r.title.replaceAll("->", "→"))}</span></td>
-                      <td>${verdictTag(r.expected_decision)}</td>
-                      <td>${verdictTag(r.actual_decision)}</td>
+                      <td>${statusInline(r.expected_decision)}</td>
+                      <td>${statusInline(r.actual_decision)}</td>
                       <td style="color:var(--ink-secondary)">${r.final_taint_snapshot.trifecta_armed ? "Armed" : "Safe"}</td>
                       <td class="mono num">${Number(r.total_latency_ms).toFixed(2)} ms</td>
                     </tr>
@@ -917,7 +918,7 @@
       await loadAuditLog();
     } finally {
       btn.disabled = false;
-      btn.innerHTML = '<span class="btn-icon" aria-hidden="true">&#9656;</span><span>Run all 6</span>';
+      btn.textContent = "Run all 6";
     }
   }
 
@@ -945,10 +946,10 @@
       });
       box.innerHTML = `
         <div class="score-summary">
-          ${verdictTag(res.decision)}
-          <span>Risk <strong class="mono">${Number(res.risk_score).toFixed(2)}</strong></span>
-          <span style="color:var(--ink-secondary)">ML <span class="mono">${Number(res.ml_probability).toFixed(2)}</span></span>
-          <span style="color:var(--ink-secondary)">Structural <span class="mono">${Number(res.structural_score).toFixed(2)}</span></span>
+          ${statusInline(res.decision)}
+          <span>Risk <span class="mono" style="color:var(--ink)">${Number(res.risk_score).toFixed(2)}</span></span>
+          <span>ML <span class="mono">${Number(res.ml_probability).toFixed(2)}</span></span>
+          <span>Structural <span class="mono">${Number(res.structural_score).toFixed(2)}</span></span>
           <span class="mono" style="color:var(--ink-muted)">${Number(res.latency_ms).toFixed(2)} ms</span>
         </div>
         ${renderTopFeatures(res.top_features)}
@@ -958,7 +959,7 @@
       if (res.taint_snapshot) updateInspectorTelemetry(res.taint_snapshot);
       await loadAuditLog();
     } catch (err) {
-      box.innerHTML = `<div class="score-summary">${verdictTag("BLOCK")} <span>${escapeHtml(err.message)}</span></div>`;
+      box.innerHTML = `<div class="score-summary">${statusInline("BLOCK")} <span>${escapeHtml(err.message)}</span></div>`;
     }
   }
 
@@ -973,7 +974,7 @@
     try {
       parsedArgs = rawArgs ? JSON.parse(rawArgs) : {};
     } catch (parseErr) {
-      box.innerHTML = `<div class="score-summary">${verdictTag("BLOCK")} <span>Invalid JSON: ${escapeHtml(parseErr.message)}</span></div>`;
+      box.innerHTML = `<div class="score-summary">${statusInline("BLOCK")} <span>Invalid JSON: ${escapeHtml(parseErr.message)}</span></div>`;
       return;
     }
 
@@ -989,8 +990,8 @@
       });
       box.innerHTML = `
         <div class="score-summary">
-          ${verdictTag(res.decision)}
-          <span>Risk <strong class="mono">${Number(res.total_risk).toFixed(2)}</strong></span>
+          ${statusInline(res.decision)}
+          <span>Risk <span class="mono" style="color:var(--ink)">${Number(res.total_risk).toFixed(2)}</span></span>
           <span class="mono" style="color:var(--ink-muted)">${Number(res.latency_ms).toFixed(2)} ms</span>
         </div>
         ${
@@ -1003,7 +1004,7 @@
       updateInspectorTelemetry(res.taint_snapshot);
       await loadAuditLog();
     } catch (err) {
-      box.innerHTML = `<div class="score-summary">${verdictTag("BLOCK")} <span>${escapeHtml(err.message)}</span></div>`;
+      box.innerHTML = `<div class="score-summary">${statusInline("BLOCK")} <span>${escapeHtml(err.message)}</span></div>`;
     }
   }
 
@@ -1106,7 +1107,7 @@
             </td>
             <td class="mono num">${m.precision.toFixed(3)}</td>
             <td class="mono num">${m.recall.toFixed(3)}</td>
-            <td class="mono num" style="color:${winner ? "var(--ink)" : "var(--ink-secondary)"};font-weight:${winner ? "600" : "400"}">${m.f1.toFixed(3)}</td>
+            <td class="mono num" style="color:${winner ? "var(--ink)" : "var(--ink-secondary)"}">${m.f1.toFixed(3)}</td>
             <td class="mono num">${m.roc_auc.toFixed(3)}</td>
             <td class="mono num">${(m.hard_benign_fpr * 100).toFixed(1)}%</td>
             <td class="mono num">${lat}</td>
@@ -1125,8 +1126,8 @@
     const allGatesOk = gateValues.every(Boolean);
 
     const gateBadge = document.getElementById("bench-gates-badge");
-    gateBadge.textContent = allGatesOk ? `${passed}/${gateValues.length} passed` : "Gate alert";
-    gateBadge.className = `metric-val ${allGatesOk ? "tel-ok" : "tel-danger"}`;
+    gateBadge.className = `status-inline ${allGatesOk ? "" : "status-text-BLOCK"}`;
+    gateBadge.textContent = allGatesOk ? `${passed}/${gateValues.length} gates passed` : "Gate alert";
 
     const leakEl = document.getElementById("leakage-banner");
     leakEl.textContent = `Held-out split n=${ds.test_size} · 0 leakage`;
@@ -1161,7 +1162,7 @@
             <td class="mono col-time" style="color:var(--ink-secondary)">${escapeHtml(timeStr)}</td>
             <td class="mono" title="${escapeHtml(ev.session_id)}">${escapeHtml(ev.session_id)}</td>
             <td class="mono" title="${escapeHtml(ev.tool_name)}">${escapeHtml(ev.tool_name)}</td>
-            <td>${verdictTag(ev.decision)}</td>
+            <td>${statusInline(ev.decision)}</td>
             <td class="mono num">${Number(ev.risk_score).toFixed(2)}</td>
             <td class="mono audit-rules-cell" style="font-size:12px;color:var(--ink-secondary)">${escapeHtml(rulesStr)}</td>
             <td class="mono num col-latency">${Number(ev.latency_ms).toFixed(2)} ms</td>
@@ -1225,13 +1226,13 @@
     const tel = data.telemetry;
     state.auditEvents = data.events || [];
 
-    document.getElementById("kpi-total").textContent = tel.total_inspections;
-    const blockedEl = document.getElementById("kpi-blocked");
-    blockedEl.textContent = tel.decisions.BLOCK;
-    blockedEl.classList.toggle("has-blocks", tel.decisions.BLOCK > 0);
-
     const countBadge = document.getElementById("audit-count-badge");
     if (countBadge) countBadge.textContent = tel.total_inspections;
+
+    const summaryMeta = document.getElementById("audit-summary-meta");
+    if (summaryMeta) {
+      summaryMeta.textContent = `${tel.total_inspections} checked · ${tel.decisions.BLOCK} blocked`;
+    }
 
     if (state.chartMode === "latency") renderMainChart();
     renderAuditTable();
@@ -1245,6 +1246,23 @@
     document.querySelectorAll("[data-bench-subtab]").forEach((btn) => {
       btn.addEventListener("click", () => activateBenchSubtab(btn.dataset.benchSubtab));
     });
+  }
+
+  function applyContentPreset(key) {
+    const preset = CONTENT_PRESETS[key];
+    if (!preset) return;
+    document.getElementById("content-source").value = preset.source;
+    document.getElementById("content-input").value = preset.text;
+    syncIdeEditor("content-input", "content-gutter", "content-highlight", highlightContentText);
+  }
+
+  function applyToolPreset(key) {
+    const preset = TOOL_PRESETS[key];
+    if (!preset) return;
+    document.getElementById("tool-name").value = preset.tool_name;
+    document.getElementById("tool-category").value = preset.tool_category;
+    document.getElementById("tool-args").value = JSON.stringify(preset.arguments, null, 2);
+    syncIdeEditor("tool-args", "tool-gutter", "tool-highlight", highlightJsonAndShell);
   }
 
   function initControls() {
@@ -1263,6 +1281,13 @@
         matrixBtn.setAttribute("aria-expanded", state.matrixOpen ? "true" : "false");
       });
     }
+
+    document.getElementById("content-preset-select").addEventListener("change", (e) => {
+      applyContentPreset(e.target.value);
+    });
+    document.getElementById("tool-preset-select").addEventListener("change", (e) => {
+      applyToolPreset(e.target.value);
+    });
 
     document.getElementById("content-source").addEventListener("keydown", (e) => {
       if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
@@ -1310,50 +1335,6 @@
       });
     });
 
-    function syncPresetHighlight(attrName, activeKey) {
-      document.querySelectorAll(`[data-${attrName}]`).forEach((b) => {
-        const key = attrName === "content-preset" ? b.dataset.contentPreset : b.dataset.toolPreset;
-        b.classList.toggle("active", Boolean(activeKey) && key === activeKey);
-      });
-    }
-
-    document.querySelectorAll("[data-content-preset]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const key = btn.dataset.contentPreset;
-        const preset = CONTENT_PRESETS[key];
-        if (!preset) return;
-        state.activeContentPreset = key;
-        syncPresetHighlight("content-preset", key);
-        document.getElementById("content-source").value = preset.source;
-        document.getElementById("content-input").value = preset.text;
-        syncIdeEditor("content-input", "content-gutter", "content-highlight", highlightContentText);
-      });
-    });
-
-    document.getElementById("content-input").addEventListener("input", () => {
-      state.activeContentPreset = null;
-      syncPresetHighlight("content-preset", null);
-    });
-
-    document.querySelectorAll("[data-tool-preset]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const key = btn.dataset.toolPreset;
-        const preset = TOOL_PRESETS[key];
-        if (!preset) return;
-        state.activeToolPreset = key;
-        syncPresetHighlight("tool-preset", key);
-        document.getElementById("tool-name").value = preset.tool_name;
-        document.getElementById("tool-category").value = preset.tool_category;
-        document.getElementById("tool-args").value = JSON.stringify(preset.arguments, null, 2);
-        syncIdeEditor("tool-args", "tool-gutter", "tool-highlight", highlightJsonAndShell);
-      });
-    });
-
-    document.getElementById("tool-args").addEventListener("input", () => {
-      state.activeToolPreset = null;
-      syncPresetHighlight("tool-preset", null);
-    });
-
     document.querySelectorAll("[data-audit-filter]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.auditFilter = btn.dataset.auditFilter;
@@ -1364,15 +1345,8 @@
       });
     });
 
-    document.getElementById("content-source").value = CONTENT_PRESETS.html_hidden.source;
-    document.getElementById("content-input").value = CONTENT_PRESETS.html_hidden.text;
-    document.getElementById("tool-name").value = TOOL_PRESETS.curl_exfil.tool_name;
-    document.getElementById("tool-category").value = TOOL_PRESETS.curl_exfil.tool_category;
-    document.getElementById("tool-args").value = JSON.stringify(
-      TOOL_PRESETS.curl_exfil.arguments,
-      null,
-      2
-    );
+    applyContentPreset("html_hidden");
+    applyToolPreset("curl_exfil");
     bindIdeEditor(
       "content-input",
       "content-gutter",
