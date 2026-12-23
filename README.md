@@ -4,7 +4,7 @@ Runtime security firewall for tool-calling AI agents (Python SDK and MCP stdio p
 
 AgentShield sits between an agent and its tools. It checks untrusted text before it enters the prompt, tracks session state to catch multi-step data exfiltration, and runs deterministic static checks on outgoing tool calls (shell commands, Python snippets, file paths, URLs, and secrets). Everything runs locally in Python with no external LLM calls or API keys.
 
-Built for ForgeHacks December 2026 (AI + Cybersecurity).
+Built for ForgeHacks December 2026 (AI + Cybersecurity). Live sandbox: https://agentshield-eku5.onrender.com (Render free tier may take ~20-30s on cold start).
 
 ![AgentShield Arena](docs/screenshots/arena.png)
 
