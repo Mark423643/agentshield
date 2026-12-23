@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import argparse
 import json
 import os
 from pathlib import Path
@@ -170,10 +171,29 @@ def create_app(engine: AgentShieldEngine | None = None) -> FastAPI:
 app = create_app()
 
 
-def main() -> None:
-    host = os.getenv("AGENTSHIELD_HOST", "0.0.0.0")
-    port = int(os.getenv("PORT", os.getenv("AGENTSHIELD_PORT", "8000")))
-    uvicorn.run("agentshield.web.app:app", host=host, port=port, reload=False)
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(
+        prog="agentshield-web",
+        description="Run the AgentShield FastAPI web console and Red-Team Arena.",
+    )
+    parser.add_argument(
+        "--host",
+        default=os.getenv("AGENTSHIELD_HOST", "0.0.0.0"),
+        help="Bind host (default: AGENTSHIELD_HOST or 0.0.0.0).",
+    )
+    parser.add_argument(
+        "--port",
+        type=int,
+        default=int(os.getenv("PORT", os.getenv("AGENTSHIELD_PORT", "8000"))),
+        help="Bind port (default: PORT / AGENTSHIELD_PORT or 8000).",
+    )
+    parser.add_argument(
+        "--reload",
+        action="store_true",
+        help="Enable auto-reload for local development.",
+    )
+    args = parser.parse_args(argv)
+    uvicorn.run("agentshield.web.app:app", host=args.host, port=args.port, reload=args.reload)
 
 
 if __name__ == "__main__":
