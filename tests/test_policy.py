@@ -290,3 +290,27 @@ class TestToolCallAggregator:
         assert "SECRET_AWS_ACCESS_KEY" in rules
         assert redacted is not None
         assert aws_key not in redacted["body"]
+
+    def test_inspect_tool_call_catches_real_mcp_repo_path_and_files_list(
+        self, tmp_path: Path
+    ) -> None:
+        workspace = tmp_path / "repo"
+        workspace.mkdir()
+        req_traversal = ToolCallRequest(
+            session_id="s-mcp",
+            tool_name="git_status",
+            tool_category="general",
+            arguments={"repo_path": r"..\..\.ssh\id_rsa"},
+        )
+        findings, _ = inspect_tool_call(req_traversal, allowed_root=str(workspace))
+        rules = _rule_ids(findings)
+        assert {"PATH_TRAVERSAL", "PATH_SENSITIVE_SSH_KEY", "PATH_OUTSIDE_ROOT"}.issubset(rules)
+
+        req_files_list = ToolCallRequest(
+            session_id="s-mcp",
+            tool_name="git_add",
+            tool_category="general",
+            arguments={"repo_path": str(workspace), "files": [".env"]},
+        )
+        files_findings, _ = inspect_tool_call(req_files_list, allowed_root=str(workspace))
+        assert "PATH_SENSITIVE_ENV" in _rule_ids(files_findings)

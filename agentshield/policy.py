@@ -315,16 +315,31 @@ _CODE_ARG_KEYS = frozenset({"code", "python_code", "snippet", "source_code"})
 _PATH_ARG_KEYS = frozenset(
     {
         "path",
+        "paths",
+        "file",
+        "files",
         "file_path",
+        "file_paths",
         "filepath",
         "filename",
-        "file",
+        "filenames",
+        "repo_path",
+        "directory",
+        "dir",
+        "cwd",
+        "working_directory",
+        "folder",
         "target_path",
         "source_path",
         "destination",
     }
 )
+_PATH_ARG_SUFFIXES = ("_path", "_paths", "_file", "_files", "_dir", "_directory")
 _URL_ARG_KEYS = frozenset({"url", "uri", "endpoint", "target_url", "webhook_url", "href"})
+
+
+def _is_path_arg_key(key_lower: str) -> bool:
+    return key_lower in _PATH_ARG_KEYS or key_lower.endswith(_PATH_ARG_SUFFIXES)
 
 
 def shannon_entropy(value: str) -> float:
@@ -1552,7 +1567,7 @@ def inspect_tool_call(
         else:
             if (
                 request.tool_category in {"private_read", "file_write"}
-                or key_lower in _PATH_ARG_KEYS
+                or _is_path_arg_key(key_lower)
             ):
                 findings.extend(inspect_file_path(value, allowed_root=allowed_root))
             if (

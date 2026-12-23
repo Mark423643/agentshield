@@ -13,7 +13,7 @@ from typing import Any, TextIO
 
 from agentshield.engine import AgentShieldEngine
 from agentshield.models import ToolCallRequest, ToolCategory
-from agentshield.policy import inspect_file_path, redact_arguments
+from agentshield.policy import _is_path_arg_key, inspect_file_path, redact_arguments
 
 JSONRPC_BLOCKED_ERROR_CODE = -32001
 
@@ -64,10 +64,12 @@ def infer_tool_category(tool_name: str, arguments: dict[str, Any]) -> ToolCatego
     if any(hint in name for hint in _FILE_WRITE_HINTS):
         return "file_write"
 
-    # Promote generic file-read tools to `private_read` if their path targets sensitive files.
-    for key in ("path", "file_path", "filepath", "filename"):
-        val = arguments.get(key)
-        if isinstance(val, str) and inspect_file_path(val):
+    # Promote generic file/repo tools to `private_read` if any path targets sensitive files.
+    for key, val in arguments.items():
+        if not _is_path_arg_key(str(key).lower()):
+            continue
+        candidates = val if isinstance(val, (list, tuple)) else [val]
+        if any(isinstance(item, str) and inspect_file_path(item) for item in candidates):
             return "private_read"
     return "general"
 

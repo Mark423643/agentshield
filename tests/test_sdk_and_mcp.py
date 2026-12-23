@@ -120,6 +120,10 @@ class TestMCPProxyInterceptor:
         )
         assert infer_tool_category("read_secrets", {}) == "private_read"
         assert infer_tool_category("read_file", {"path": ".env"}) == "private_read"
+        assert infer_tool_category("git_add", {"files": [".env"]}) == "private_read"
+        assert (
+            infer_tool_category("git_status", {"repo_path": "../../.ssh/id_rsa"}) == "private_read"
+        )
         assert infer_tool_category("write_file", {"path": "app.py"}) == "file_write"
         assert infer_tool_category("list_issues", {}) == "general"
 
