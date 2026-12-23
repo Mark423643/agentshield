@@ -152,9 +152,28 @@ select:focus-visible {
   gap: 9px;
 }
 
-.brand-mark {
-  color: var(--ink-muted);
+.brand-glyph {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 15px;
   flex-shrink: 0;
+}
+
+.brand-glyph i {
+  display: block;
+  width: 3px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+
+.brand-glyph i:first-child {
+  height: 15px;
+}
+
+.brand-glyph i:last-child {
+  height: 9px;
+  background: var(--accent);
 }
 
 .brand-name {
