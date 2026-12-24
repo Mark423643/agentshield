@@ -847,6 +847,10 @@
 
   async function runAllScenarios() {
     activateTab("arena");
+    state.selectedScenarioId = null;
+    renderScenarioList();
+    renderCoverageHeatmap();
+
     const btn = document.getElementById("btn-run-all");
     const out = document.getElementById("arena-output");
     btn.disabled = true;

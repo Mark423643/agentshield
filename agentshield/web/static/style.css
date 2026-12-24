@@ -611,6 +611,17 @@ select:focus-visible {
   flex-direction: column;
 }
 
+.detail-col .data-table th:first-child,
+.detail-col .data-table td:first-child {
+  padding-left: 36px;
+}
+
+.detail-col .data-table th:last-child,
+.detail-col .data-table td:last-child {
+  padding-right: var(--edge-right);
+  white-space: nowrap;
+}
+
 .detail-empty {
   padding: 40px 36px;
   color: var(--ink-muted);
