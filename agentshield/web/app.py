@@ -91,6 +91,10 @@ def create_app(engine: AgentShieldEngine | None = None) -> FastAPI:
     def serve_dashboard() -> FileResponse:
         return FileResponse(STATIC_DIR / "index.html")
 
+    @application.get("/favicon.ico", include_in_schema=False)
+    def serve_favicon() -> FileResponse:
+        return FileResponse(STATIC_DIR / "favicon.svg", media_type="image/svg+xml")
+
     @application.get("/health")
     def health() -> dict[str, Any]:
         return {
